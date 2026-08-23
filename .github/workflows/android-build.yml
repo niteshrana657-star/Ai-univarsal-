@@ -11,11 +11,20 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
 
   build:
 
+    name: Android Build & Security Check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
 
@@ -26,9 +35,18 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 20
+          cache: npm
+
+      - name: Verify Node.js and npm
+        run: |
+          node --version
+          npm --version
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Dependency Security Audit
+        run: npm audit --audit-level=high
 
       - name: TypeScript Check
         run: npx tsc --noEmit
@@ -38,3 +56,7 @@ jobs:
 
       - name: Build Project
         run: npm run build
+
+      - name: Check Outdated Dependencies
+        if: always()
+        run: npm outdated || true
