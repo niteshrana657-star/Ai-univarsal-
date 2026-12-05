@@ -44,10 +44,6 @@ jobs:
 
       - name: Dependency Security Audit
         run: npm audit --audit-level=high
-              - name: Diagnose Vulnerable Dependencies
-        run: |
-          npm ls expo react-native zod glob minimatch --all || true
-          npm explain zod || true
 
       - name: TypeScript Check
         run: npx tsc --noEmit
